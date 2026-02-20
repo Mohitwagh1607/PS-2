@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EQ Coach</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background: #2c3e50; color: white; margin: 0; padding: 20px;}
+        .container { max-width: 600px; margin: 0 auto; background: #34495e; padding: 20px; border-radius: 10px; }
+        video { width: 100%; border-radius: 10px; background: #000; border: 3px solid #74ebd5; margin-bottom: 20px;}
+        textarea { width: 90%; height: 80px; padding: 10px; border-radius: 5px; margin-bottom: 10px; font-size: 16px;}
+        button { padding: 10px 20px; background: #74ebd5; color: #2c3e50; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;}
+        button:hover { background: #5bc0be; }
+        .feedback-box { margin-top: 20px; padding: 15px; background: #ecf0f1; color: #2c3e50; border-radius: 5px; text-align: left;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🧠 Emotional Intelligence Coach</h2>
+        <p>Look into the camera, practice your posture, and type what you want to say.</p>
+        
+        <video id="webcam" autoplay playsinline></video>
+        
+        <textarea id="userInput" placeholder="Type your message here to analyze your tone..."></textarea><br>
+        <button onclick="analyzeText()">Analyze My Tone</button>
+
+        <div id="result" class="feedback-box" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Start the webcam purely for visual feedback (no server processing!)
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { document.getElementById('webcam').srcObject = stream; })
+            .catch(err => { console.error("Camera access denied:", err); });
+
+        async function analyzeText() {
+            const text = document.getElementById('userInput').value;
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = "block";
+            
+            if(!text) {
+                resultDiv.innerHTML = "<b>Please type a message first!</b>";
+                return;
+            }
+
+            resultDiv.innerHTML = "<i>Analyzing tone...</i>";
+
+            try {
+                const response = await fetch(`/api/index?text=${encodeURIComponent(text)}`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<h3>Detected ${data.tone}</h3><p><b>Coach says:</b> ${data.coach}</p>`;
+            } catch (error) {
+                resultDiv.innerHTML = "<b style='color:red;'>System Error. Please try again.</b>";
+            }
+        }
+    </script>
+</body>
+</html>
